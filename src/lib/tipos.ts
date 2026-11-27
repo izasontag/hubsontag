@@ -890,7 +890,19 @@ export interface MentoradoLink {
   ordem: number
 }
 
+export interface ItemChecklistMentorado {
+  id: string
+  mentorado_id: string
+  titulo: string
+  descricao: string | null
+  prazo: string | null
+  feito: boolean
+  feito_em: string | null
+  ordem: number
+}
+
 export interface PortalMentoradoDados {
+  checklist?: { id: string; titulo: string; descricao: string | null; prazo: string | null; feito: boolean; feito_em: string | null }[]
   nome: string
   instagram: string | null
   foco_principal: string | null

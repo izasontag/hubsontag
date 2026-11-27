@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import ChecklistMentorado from '../componentes/ChecklistMentorado'
 import LinksMentorado from '../componentes/LinksMentorado'
 import { Aviso, btnPrimario, btnSecundario, Campo, Cartao, Esqueleto, inputCls, Titulo } from '../componentes/ui'
 import { useAuth } from '../lib/auth'
@@ -8,7 +9,7 @@ import type { Mentorado } from '../lib/tipos'
 import { STATUS_MENTORADO } from './Mentorados'
 
 const novoToken = () => crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '')
-type Aba = 'perfil' | 'materiais' | 'portal'
+type Aba = 'perfil' | 'checklist' | 'materiais' | 'portal'
 
 export default function MentoradoPagina() {
   const { id } = useParams()
@@ -19,7 +20,7 @@ export default function MentoradoPagina() {
   const [erro, setErro] = useState('')
   const [ok, setOk] = useState('')
   const pedida = params.get('aba')
-  const aba: Aba = pedida === 'materiais' || pedida === 'portal' ? pedida : 'perfil'
+  const aba: Aba = pedida === 'checklist' || pedida === 'materiais' || pedida === 'portal' ? pedida : 'perfil'
 
   useEffect(() => {
     if (!id) return
@@ -89,6 +90,7 @@ export default function MentoradoPagina() {
           </header>
           <nav className="flex gap-6 overflow-x-auto border-b border-linha" aria-label="Seções do mentorado">
             {botao('perfil', 'Perfil e estratégia')}
+            {botao('checklist', 'Checklist')}
             {botao('materiais', 'Materiais e links')}
             {botao('portal', 'Link do mentorado')}
           </nav>
@@ -146,6 +148,14 @@ export default function MentoradoPagina() {
                 <button type="submit" className={btnPrimario}>Salvar</button>
               </form>
             </Cartao>
+          )}
+
+          {aba === 'checklist' && (
+            <section className="space-y-3">
+              <h2 className="titulo-secao">Checklist do <em>mentorado</em></h2>
+              <p className="text-sm text-texto-suave">O que ele precisa fazer. Quando ele marca como feito pelo link dele, aparece aqui com a data e a hora.</p>
+              <ChecklistMentorado mentoradoId={m.id} />
+            </section>
           )}
 
           {aba === 'materiais' && (

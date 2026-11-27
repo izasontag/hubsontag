@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { CSSProperties } from 'react'
 import { useParams } from 'react-router-dom'
 import { LogoCompleta } from '../../componentes/Logo'
 import Texto from '../../componentes/Texto'
-import { Esqueleto } from '../../componentes/ui'
+import { Esqueleto, formatarData } from '../../componentes/ui'
 import { supabase } from '../../lib/supabase'
 import { CATEGORIA_LINK_ROTULO } from '../../lib/tipos'
 import type { CategoriaLink, PortalMentoradoDados } from '../../lib/tipos'
@@ -15,13 +15,27 @@ export default function PortalMentorado() {
   const [dados, setDados] = useState<PortalMentoradoDados | null>(null)
   const [carregando, setCarregando] = useState(true)
 
-  useEffect(() => {
+  const [erroMarcar, setErroMarcar] = useState('')
+
+  const carregar = useCallback(async () => {
     if (!token) return
-    supabase.rpc('portal_mentorado_dados', { p_token: token }).then(({ data, error }) => {
-      setDados(error || !data ? null : (data as PortalMentoradoDados))
-      setCarregando(false)
-    })
+    const { data, error } = await supabase.rpc('portal_mentorado_dados', { p_token: token })
+    setDados(error || !data ? null : (data as PortalMentoradoDados))
+    setCarregando(false)
   }, [token])
+
+  useEffect(() => {
+    void carregar()
+  }, [carregar])
+
+  async function marcar(id: string, feito: boolean) {
+    setErroMarcar('')
+    // marca na hora na tela; se falhar, desfaz
+    setDados((d) => (d ? { ...d, checklist: (d.checklist ?? []).map((c) => (c.id === id ? { ...c, feito } : c)) } : d))
+    const { error } = await supabase.rpc('portal_mentorado_marcar', { p_token: token, p_item: id, p_feito: feito })
+    if (error) setErroMarcar('Não foi possível salvar agora. Tente de novo em instantes.')
+    await carregar()
+  }
 
   if (carregando) {
     return (
@@ -56,6 +70,29 @@ export default function PortalMentorado() {
       </header>
       <div className="mx-auto mt-8 max-w-2xl space-y-10 px-4 sm:px-8">
         {dados.recado && <p className="whitespace-pre-wrap rounded-md border border-linha bg-superficie p-4 text-sm">{dados.recado}</p>}
+        {(dados.checklist ?? []).length > 0 && (
+          <section className="space-y-3">
+            <h2 className="titulo-secao">O que você precisa <em>fazer</em></h2>
+            <p className="text-sm text-texto-suave">
+              {(dados.checklist ?? []).filter((c) => c.feito).length} de {(dados.checklist ?? []).length} feitos. Toque no quadradinho quando terminar cada um.
+            </p>
+            {erroMarcar && <p role="alert" className="rounded-sm border border-marrom bg-superficie px-3 py-2 text-sm text-marrom">{erroMarcar}</p>}
+            <ul className="space-y-2">
+              {(dados.checklist ?? []).map((c) => (
+                <li key={c.id}>
+                  <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-linha bg-superficie p-4 shadow-suave">
+                    <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 cursor-pointer" checked={c.feito} onChange={(e) => void marcar(c.id, e.target.checked)} />
+                    <span className="min-w-0 flex-1">
+                      <span className={c.feito ? 'text-texto-suave line-through' : 'font-medium'}>{c.titulo}</span>
+                      {c.descricao && <span className="block text-sm text-texto-suave">{c.descricao}</span>}
+                      {c.prazo && !c.feito && <span className="block text-xs text-texto-suave">Prazo {formatarData(c.prazo)}</span>}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {dados.foco_principal && (
           <section className="space-y-2">
             <h2 className="titulo-secao">Seu foco <em>principal</em></h2>

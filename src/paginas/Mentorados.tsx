@@ -13,18 +13,18 @@ export default function Mentorados() {
   const { perfil } = useAuth()
   const navegar = useNavigate()
   const dona = perfil?.papel === 'dona'
-  const [lista, setLista] = useState<Mentorado[] | null>(null)
+  const [lista, setLista] = useState<(Mentorado & { mentorado_checklist?: { feito: boolean }[] })[] | null>(null)
   const [erro, setErro] = useState('')
   const [form, setForm] = useState<{ nome: string; instagram: string } | null>(null)
 
   useEffect(() => {
     supabase
       .from('mentorados')
-      .select('*')
+      .select('*, mentorado_checklist(feito)')
       .order('nome')
       .then(({ data, error }) => {
         if (error) setErro('Não foi possível carregar. Falta rodar o arquivo 021_mentorados.sql no Supabase (SQL Editor > New query > Run).')
-        else setLista(data as Mentorado[])
+        else setLista(data as (Mentorado & { mentorado_checklist?: { feito: boolean }[] })[])
       })
   }, [])
 
@@ -80,6 +80,11 @@ export default function Mentorados() {
               <span className="block font-titulo text-2xl font-semibold leading-tight">{m.nome}</span>
               {m.instagram && <span className="block text-sm text-texto-suave">{m.instagram}</span>}
               {m.foco_principal && <span className="mt-2 line-clamp-2 block text-sm">{m.foco_principal}</span>}
+              {(m.mentorado_checklist?.length ?? 0) > 0 && (
+                <span className="mt-2 block text-xs text-texto-suave">
+                  Checklist: {m.mentorado_checklist!.filter((c) => c.feito).length} de {m.mentorado_checklist!.length} feitos
+                </span>
+              )}
               <span className="mt-3 inline-block rounded-sm border border-linha px-1.5 py-0.5 text-xs text-texto-suave">{STATUS_MENTORADO[m.status]}</span>
             </Link>
           </li>
