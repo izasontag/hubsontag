@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { CSSProperties, FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import CuponsMentorado from '../componentes/CuponsMentorado'
 import LinksMentorado from '../componentes/LinksMentorado'
 import { Aviso, btnPrimario, btnSecundario, CabecalhoPagina, Campo, Cartao, Esqueleto, inputCls, Titulo } from '../componentes/ui'
 import { useAuth } from '../lib/auth'
@@ -12,6 +13,8 @@ export const STATUS_MENTORADO: Record<Mentorado['status'], string> = { ativo: 'A
 export default function Mentorados() {
   const { perfil } = useAuth()
   const navegar = useNavigate()
+  const [params, setParams] = useSearchParams()
+  const aba = params.get('aba') === 'cupons' ? 'cupons' : 'mentorados'
   const dona = perfil?.papel === 'dona'
   const [lista, setLista] = useState<(Mentorado & { mentorado_checklist?: { feito: boolean }[] })[] | null>(null)
   const [erro, setErro] = useState('')
@@ -51,7 +54,22 @@ export default function Mentorados() {
         titulo="Mentorados"
         acoes={<button className={btnPrimario} onClick={() => setForm({ nome: '', instagram: '' })}>Novo mentorado</button>}
       />
-      {form && (
+      <nav className="flex gap-6 border-b border-linha" aria-label="Seções">
+        {(['mentorados', 'cupons'] as const).map((chave) => (
+          <button
+            key={chave}
+            onClick={() => setParams(chave === 'mentorados' ? {} : { aba: chave })}
+            aria-current={aba === chave ? 'page' : undefined}
+            className={`relative min-h-11 shrink-0 cursor-pointer px-1 text-sm tracking-wide transition-colors duration-200 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:origin-left after:bg-marrom after:transition-transform after:duration-300 ${
+              aba === chave ? 'text-marrom after:scale-x-100' : 'text-texto-suave after:scale-x-0 hover:text-texto hover:after:scale-x-50'
+            }`}
+          >
+            {chave === 'mentorados' ? 'Mentorados' : 'Cupons de desconto'}
+          </button>
+        ))}
+      </nav>
+      {aba === 'cupons' && <CuponsMentorado />}
+      {aba === 'mentorados' && form && (
         <Cartao>
           <form onSubmit={criar} className="space-y-4">
             <Titulo>Novo mentorado</Titulo>
@@ -70,9 +88,11 @@ export default function Mentorados() {
           </form>
         </Cartao>
       )}
-      {erro && <Aviso tipo="erro">{erro}</Aviso>}
-      {lista === null && !erro && <Esqueleto className="h-28" />}
-      {lista && lista.length === 0 && <p className="text-texto-suave">Nenhum mentorado ainda. Clique em "Novo mentorado".</p>}
+      {aba === 'mentorados' && erro && <Aviso tipo="erro">{erro}</Aviso>}
+      {aba === 'mentorados' && lista === null && !erro && <Esqueleto className="h-28" />}
+      {aba === 'mentorados' && lista && lista.length === 0 && <p className="text-texto-suave">Nenhum mentorado ainda. Clique em "Novo mentorado".</p>}
+      {aba === 'mentorados' && (
+      <>
       <ul className="grid gap-5 md:grid-cols-2">
         {(lista ?? []).map((m, i) => (
           <li key={m.id} className="anim-entrar" style={{ '--i': i } as CSSProperties}>
@@ -95,6 +115,8 @@ export default function Mentorados() {
         <p className="text-sm text-texto-suave">Modelos de proposta, de contrato e skills do Claude que aparecem no portal de todos os mentorados.</p>
         <LinksMentorado mentoradoId={null} />
       </section>
+      </>
+      )}
     </div>
   )
 }

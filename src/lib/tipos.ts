@@ -901,7 +901,20 @@ export interface ItemChecklistMentorado {
   ordem: number
 }
 
+export interface CupomMentorado {
+  id: string
+  titulo: string
+  codigo: string
+  desconto: string | null
+  link: string | null
+  descricao: string | null
+  validade: string | null
+  ativo: boolean
+  ordem: number
+}
+
 export interface PortalMentoradoDados {
+  cupons?: { id: string; titulo: string; codigo: string; desconto: string | null; link: string | null; descricao: string | null; validade: string | null }[]
   checklist?: { id: string; titulo: string; descricao: string | null; prazo: string | null; feito: boolean; feito_em: string | null }[]
   nome: string
   instagram: string | null

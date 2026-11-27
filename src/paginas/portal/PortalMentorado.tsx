@@ -16,6 +16,16 @@ export default function PortalMentorado() {
   const [carregando, setCarregando] = useState(true)
 
   const [erroMarcar, setErroMarcar] = useState('')
+  const [copiado, setCopiado] = useState('')
+
+  async function copiar(codigo: string) {
+    try {
+      await navigator.clipboard.writeText(codigo)
+      setCopiado(codigo)
+    } catch {
+      setCopiado('')
+    }
+  }
 
   const carregar = useCallback(async () => {
     if (!token) return
@@ -109,6 +119,27 @@ export default function PortalMentorado() {
           <section className="space-y-2">
             <h2 className="titulo-secao">Estratégia para os próximos <em>meses</em></h2>
             <Texto texto={dados.estrategia} />
+          </section>
+        )}
+        {(dados.cupons ?? []).length > 0 && (
+          <section className="space-y-3">
+            <h2 className="titulo-secao">Cupons de <em>desconto</em></h2>
+            <ul className="space-y-2">
+              {(dados.cupons ?? []).map((k) => (
+                <li key={k.id} className="space-y-2 rounded-md border border-linha bg-superficie p-4 shadow-suave">
+                  <p className="font-medium">{k.titulo}{k.desconto ? ` · ${k.desconto}` : ''}</p>
+                  {k.descricao && <p className="text-sm text-texto-suave">{k.descricao}</p>}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="rounded-sm bg-mostarda px-3 py-1.5 font-mono text-base select-all">{k.codigo}</span>
+                    <button type="button" className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-linha bg-superficie px-5 text-sm hover:border-marrom" onClick={() => void copiar(k.codigo)}>
+                      {copiado === k.codigo ? 'Copiado!' : 'Copiar cupom'}
+                    </button>
+                    {k.link && <a href={k.link} target="_blank" rel="noreferrer noopener" className="text-sm text-marrom underline underline-offset-4">Usar agora &rarr;</a>}
+                  </div>
+                  {k.validade && <p className="text-xs text-texto-suave">Vale até {formatarData(k.validade)}</p>}
+                </li>
+              ))}
+            </ul>
           </section>
         )}
         {CATEGORIAS.map((c) => {
