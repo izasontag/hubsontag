@@ -30,6 +30,8 @@ export default function App() {
             <Route path="eventos/:id" element={<Pagina.evento />} />
             <Route path="precificacao" element={<Pagina.precificacao />} />
             <Route path="precificacao/:id" element={<Pagina.orcamento />} />
+            <Route path="mentorados" element={<Pagina.mentorados />} />
+            <Route path="mentorados/:id" element={<Pagina.mentorado />} />
             <Route path="equipe" element={<Pagina.equipe />} />
             <Route path="financeiro" element={<Pagina.financeiro />}>
               <Route index element={<Pagina.agencia />} />
@@ -53,6 +55,7 @@ export default function App() {
             <Route path="materiais" element={<Pagina.portalMateriais />} />
             <Route path="relatorios" element={<Pagina.portalRelatorios />} />
           </Route>
+          <Route path="/mentorado/:token" element={<Pagina.portalMentorado />} />
           <Route path="/evento/:token" element={<Pagina.portalEvento />} />
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Routes>

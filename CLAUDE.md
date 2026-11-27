@@ -332,3 +332,9 @@ Construa uma fase por vez. Cada fase precisa estar funcionando e publicada antes
 - Como o cliente será avisado de posts para aprovar: e-mail, WhatsApp ou os dois.
 - Prazo padrão para o cliente responder antes de um lembrete.
 - Endereço final do site (por exemplo, um subdomínio da Sontag Media).
+
+### Mentorados (só dona)
+
+- **mentorados**: `nome`, `instagram` (@), `foco_principal`, `analise_perfil`, `estrategia` (próximos meses; os dois textos aceitam # títulos, listas, **negrito** como `componentes/Texto.tsx`), `recado`, `status` (`ativo`, `pausado`, `concluido`), `token_portal`, `portal_ativo`. **mentorado_links**: `mentorado_id` (vazio = material para TODOS os mentorados), `categoria` (`modelo_proposta`, `modelo_contrato`, `skill_claude`, `outro`), `titulo`, `url` (http/https), `descricao`, `ordem`. RLS: só dona. Migração `021_mentorados.sql`.
+- Área interna (menu Agência > **Mentorados**, `/app/mentorados`, só dona): lista de mentorados e, no fim, "Materiais para todos os mentorados"; ficha `/app/mentorados/:id` com abas **Perfil e estratégia**, **Materiais e links** e **Link do mentorado** (copiar, ver como o mentorado vê, desativar, trocar).
+- Portal do mentorado (`/mentorado/:token`, sem login): foco, análise, estratégia, recado e os links (gerais + dele) agrupados por tipo. Só a função `portal_mentorado_dados` (RPC); não abre se estiver desativado ou com status `concluido`.

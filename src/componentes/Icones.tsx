@@ -90,3 +90,10 @@ export const IconeMais = () => (
     <path d="M12 5v14M5 12h14" />
   </Icone>
 )
+
+export const IconeMentorados = () => (
+  <Icone>
+    <path d="M3 9l9-4 9 4-9 4-9-4z" />
+    <path d="M7 11.5V16c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4.5M21 9v5" />
+  </Icone>
+)

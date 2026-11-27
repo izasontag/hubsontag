@@ -10,6 +10,9 @@ const carregadores = {
   tarefas: () => import('../paginas/Tarefas'),
   eventos: () => import('../paginas/Eventos'),
   evento: () => import('../paginas/EventoPagina'),
+  mentorados: () => import('../paginas/Mentorados'),
+  mentorado: () => import('../paginas/MentoradoPagina'),
+  portalMentorado: () => import('../paginas/portal/PortalMentorado'),
   equipe: () => import('../paginas/Equipe'),
   financeiro: () => import('../paginas/financeiro/Financeiro'),
   agencia: () => import('../paginas/financeiro/Agencia'),
@@ -48,6 +51,7 @@ const porRota: Record<string, keyof typeof carregadores> = {
   '/app/eventos': 'eventos',
   '/app/financeiro': 'financeiro',
   '/app/equipe': 'equipe',
+  '/app/mentorados': 'mentorados',
 }
 
 const jaPedidas = new Set<string>()

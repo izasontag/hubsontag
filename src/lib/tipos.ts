@@ -854,3 +854,48 @@ export interface PortalCalendarioMes {
   ajustes: AjusteCalendario[]
   posts: PortalItemCalendario[]
 }
+
+// ---------------- Mentorados (só dona) ----------------
+
+export type CategoriaLink = 'modelo_proposta' | 'modelo_contrato' | 'skill_claude' | 'outro'
+
+export const CATEGORIA_LINK_ROTULO: Record<CategoriaLink, string> = {
+  modelo_proposta: 'Modelos de proposta',
+  modelo_contrato: 'Modelos de contrato',
+  skill_claude: 'Skills do Claude',
+  outro: 'Outros links',
+}
+
+export interface Mentorado {
+  id: string
+  nome: string
+  instagram: string | null
+  foco_principal: string | null
+  analise_perfil: string | null
+  estrategia: string | null
+  recado: string | null
+  status: 'ativo' | 'pausado' | 'concluido'
+  token_portal: string
+  portal_ativo: boolean
+  criado_em: string
+}
+
+export interface MentoradoLink {
+  id: string
+  mentorado_id: string | null
+  categoria: CategoriaLink
+  titulo: string
+  url: string
+  descricao: string | null
+  ordem: number
+}
+
+export interface PortalMentoradoDados {
+  nome: string
+  instagram: string | null
+  foco_principal: string | null
+  analise_perfil: string | null
+  estrategia: string | null
+  recado: string | null
+  links: { id: string; categoria: CategoriaLink; titulo: string; url: string; descricao: string | null; geral: boolean }[]
+}

@@ -54,6 +54,7 @@ export default function Paleta({ dona, onFechar, onLancar }: { dona: boolean; on
             { chave: 'p-fin', grupo: 'Ir para', rotulo: 'Financeiro da agência', acao: ir('/app/financeiro') },
             { chave: 'p-gfa', grupo: 'Ir para', rotulo: 'Gastos fixos da agência', acao: ir('/app/financeiro?aba=gastos') },
             { chave: 'p-pes', grupo: 'Ir para', rotulo: 'Financeiro pessoal e gastos fixos', acao: ir('/app/financeiro/pessoal') },
+            { chave: 'p-men', grupo: 'Ir para', rotulo: 'Mentorados', acao: ir('/app/mentorados') },
             { chave: 'p-eq', grupo: 'Ir para', rotulo: 'Equipe', acao: ir('/app/equipe') },
           ]
         : []),

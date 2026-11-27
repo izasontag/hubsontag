@@ -13,6 +13,7 @@ import {
   IconeCalendario,
   IconeClientes,
   IconeEquipe,
+  IconeMentorados,
   IconeEventos,
   IconeFechar,
   IconeFinanceiro,
@@ -100,6 +101,10 @@ function Navegacao({ contadores }: { contadores: Contadores }) {
             <IconeFinanceiro />
             Financeiro
             <Numero n={contadores.financeiro} rotulo="contas atrasadas" />
+          </NavLink>
+          <NavLink to="/app/mentorados" className={item} onMouseEnter={() => antecipar('/app/mentorados')} onTouchStart={() => antecipar('/app/mentorados')}>
+            <IconeMentorados />
+            Mentorados
           </NavLink>
           <NavLink to="/app/equipe" className={item} onMouseEnter={() => antecipar('/app/equipe')} onTouchStart={() => antecipar('/app/equipe')}>
             <IconeEquipe />
