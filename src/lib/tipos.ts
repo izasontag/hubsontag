@@ -901,6 +901,19 @@ export interface ItemChecklistMentorado {
   ordem: number
 }
 
+export interface PagamentoMentorado {
+  id: string
+  mentorado_id: string
+  descricao: string
+  vencimento: string
+  valor: number
+  status: 'a_vencer' | 'pago'
+  pago_em: string | null
+  valor_recebido: number | null
+  forma_pagamento: FormaPagamento | null
+  observacao: string | null
+}
+
 export interface CupomMentorado {
   id: string
   titulo: string

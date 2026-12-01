@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import ChecklistMentorado from '../componentes/ChecklistMentorado'
 import LinksMentorado from '../componentes/LinksMentorado'
+import PagamentosMentorado from '../componentes/PagamentosMentorado'
 import { Aviso, btnPrimario, btnSecundario, Campo, Cartao, Esqueleto, inputCls, Titulo } from '../componentes/ui'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
@@ -9,7 +10,7 @@ import type { Mentorado } from '../lib/tipos'
 import { STATUS_MENTORADO } from './Mentorados'
 
 const novoToken = () => crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', '')
-type Aba = 'perfil' | 'checklist' | 'materiais' | 'portal'
+type Aba = 'perfil' | 'pagamentos' | 'checklist' | 'materiais' | 'portal'
 
 export default function MentoradoPagina() {
   const { id } = useParams()
@@ -20,7 +21,7 @@ export default function MentoradoPagina() {
   const [erro, setErro] = useState('')
   const [ok, setOk] = useState('')
   const pedida = params.get('aba')
-  const aba: Aba = pedida === 'checklist' || pedida === 'materiais' || pedida === 'portal' ? pedida : 'perfil'
+  const aba: Aba = pedida === 'pagamentos' || pedida === 'checklist' || pedida === 'materiais' || pedida === 'portal' ? pedida : 'perfil'
 
   useEffect(() => {
     if (!id) return
@@ -90,6 +91,7 @@ export default function MentoradoPagina() {
           </header>
           <nav className="flex gap-6 overflow-x-auto border-b border-linha" aria-label="Seções do mentorado">
             {botao('perfil', 'Perfil e estratégia')}
+            {botao('pagamentos', 'Pagamentos')}
             {botao('checklist', 'Checklist')}
             {botao('materiais', 'Materiais e links')}
             {botao('portal', 'Link do mentorado')}
@@ -148,6 +150,14 @@ export default function MentoradoPagina() {
                 <button type="submit" className={btnPrimario}>Salvar</button>
               </form>
             </Cartao>
+          )}
+
+          {aba === 'pagamentos' && (
+            <section className="space-y-3">
+              <h2 className="titulo-secao">Pagamentos da <em>mentoria</em></h2>
+              <p className="text-sm text-texto-suave">Só você vê esta aba. O mentorado nunca vê valores pelo link dele.</p>
+              <PagamentosMentorado mentoradoId={m.id} />
+            </section>
           )}
 
           {aba === 'checklist' && (

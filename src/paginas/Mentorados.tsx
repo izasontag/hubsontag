@@ -5,10 +5,24 @@ import CuponsMentorado from '../componentes/CuponsMentorado'
 import LinksMentorado from '../componentes/LinksMentorado'
 import { Aviso, btnPrimario, btnSecundario, CabecalhoPagina, Campo, Cartao, Esqueleto, inputCls, Titulo } from '../componentes/ui'
 import { useAuth } from '../lib/auth'
+import { dataDeHoje } from '../lib/datas'
+import { reais } from '../lib/dinheiro'
 import { supabase } from '../lib/supabase'
 import type { Mentorado } from '../lib/tipos'
 
 export const STATUS_MENTORADO: Record<Mentorado['status'], string> = { ativo: 'Ativo', pausado: 'Pausado', concluido: 'Concluído' }
+
+function ResumoPagamentos({ pagamentos }: { pagamentos: { valor: number; status: string; vencimento: string }[] }) {
+  const hoje = dataDeHoje()
+  const falta = pagamentos.filter((p) => p.status === 'a_vencer')
+  const atrasadas = falta.filter((p) => p.vencimento < hoje)
+  const valorFalta = falta.reduce((t, p) => t + Number(p.valor), 0)
+  return (
+    <span className={`mt-1 block text-xs ${atrasadas.length > 0 ? 'text-marrom' : 'text-texto-suave'}`}>
+      {falta.length === 0 ? 'Pagamentos: tudo recebido' : `Falta receber ${reais(valorFalta)}${atrasadas.length > 0 ? ` · ${atrasadas.length} atrasado${atrasadas.length > 1 ? 's' : ''}` : ''}`}
+    </span>
+  )
+}
 
 export default function Mentorados() {
   const { perfil } = useAuth()
@@ -16,18 +30,18 @@ export default function Mentorados() {
   const [params, setParams] = useSearchParams()
   const aba = params.get('aba') === 'cupons' ? 'cupons' : 'mentorados'
   const dona = perfil?.papel === 'dona'
-  const [lista, setLista] = useState<(Mentorado & { mentorado_checklist?: { feito: boolean }[] })[] | null>(null)
+  const [lista, setLista] = useState<(Mentorado & { mentorado_checklist?: { feito: boolean }[]; mentorado_pagamentos?: { valor: number; status: string; vencimento: string }[] })[] | null>(null)
   const [erro, setErro] = useState('')
   const [form, setForm] = useState<{ nome: string; instagram: string } | null>(null)
 
   useEffect(() => {
     supabase
       .from('mentorados')
-      .select('*, mentorado_checklist(feito)')
+      .select('*, mentorado_checklist(feito), mentorado_pagamentos(valor, status, vencimento)')
       .order('nome')
       .then(({ data, error }) => {
         if (error) setErro('Não foi possível carregar. Falta rodar o arquivo 021_mentorados.sql no Supabase (SQL Editor > New query > Run).')
-        else setLista(data as (Mentorado & { mentorado_checklist?: { feito: boolean }[] })[])
+        else setLista(data as (Mentorado & { mentorado_checklist?: { feito: boolean }[]; mentorado_pagamentos?: { valor: number; status: string; vencimento: string }[] })[])
       })
   }, [])
 
@@ -105,6 +119,7 @@ export default function Mentorados() {
                   Checklist: {m.mentorado_checklist!.filter((c) => c.feito).length} de {m.mentorado_checklist!.length} feitos
                 </span>
               )}
+              {(m.mentorado_pagamentos?.length ?? 0) > 0 && <ResumoPagamentos pagamentos={m.mentorado_pagamentos!} />}
               <span className="mt-3 inline-block rounded-sm border border-linha px-1.5 py-0.5 text-xs text-texto-suave">{STATUS_MENTORADO[m.status]}</span>
             </Link>
           </li>
