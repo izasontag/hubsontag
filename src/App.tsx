@@ -6,11 +6,12 @@ import LayoutApp from './componentes/LayoutApp'
 import RotaProtegida from './componentes/RotaProtegida'
 import { ProvedorAuth } from './lib/auth'
 import Entrar from './paginas/Entrar'
+import { useManifesto } from './lib/manifesto'
 
-export default function App() {
+function Rotas() {
+  useManifesto()
   return (
-    <BrowserRouter>
-      <ProvedorAuth>
+      <>
         <Suspense fallback={<div className="mx-auto max-w-2xl space-y-4 p-6"><Esqueleto className="h-24" /><Esqueleto className="h-48" /></div>}>
         <Routes>
           <Route path="/entrar" element={<Entrar />} />
@@ -60,6 +61,15 @@ export default function App() {
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Routes>
         </Suspense>
+      </>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ProvedorAuth>
+        <Rotas />
       </ProvedorAuth>
     </BrowserRouter>
   )
