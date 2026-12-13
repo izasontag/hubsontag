@@ -32,7 +32,13 @@ export default function PortalFeed() {
       <ul className="mx-auto grid max-w-md grid-cols-3 gap-0.5 bg-linha" aria-label="Grade do feed">
         {novos.map((p) => (
           <li key={p.id} className="relative aspect-[4/5] overflow-hidden bg-superficie">
-            <MiniaturaMidia midias={p.midias} alt={p.tema || 'Post'} className="h-full w-full" />
+            {p.midias.length > 0 ? (
+              <MiniaturaMidia midias={p.midias} alt={p.tema || 'Post'} className="h-full w-full" />
+            ) : (
+              <span className="flex h-full w-full items-center justify-center bg-areia p-2 text-center font-titulo text-sm font-semibold leading-snug text-marrom-escuro">
+                {p.tema || 'Post'}
+              </span>
+            )}
             <span className="absolute left-1 top-1 rounded-sm bg-musgo px-1 text-[11px] leading-tight text-superficie">
               {p.status === 'aprovado' ? 'Aprovado' : 'Agendado'}
             </span>

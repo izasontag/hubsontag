@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Aviso, btnPrimario, btnSecundario, Esqueleto, inputCls } from '../../componentes/ui'
-import { diaSemanaLongo, mesDeHoje, nomeDoMes } from '../../lib/datas'
+import { ChipTag } from '../../componentes/Selos'
+import { DIAS_SEMANA_CURTO, dataDeHoje, diaSemanaLongo, diasDoMes, mesDeHoje, nomeDoMes } from '../../lib/datas'
 import { mensagemDeErro, usePortal } from '../../lib/portal'
 import { supabase } from '../../lib/supabase'
 import { FORMATO_ROTULO, STATUS_CALENDARIO_ROTULO } from '../../lib/tipos'
@@ -124,6 +125,31 @@ export default function PortalCalendarioEditorial() {
       )}
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
 
+      {cal.posts.length > 0 && (
+        <div className="hidden md:block" aria-label="Calendário do mês">
+          <div className="grid grid-cols-7 gap-px overflow-hidden rounded-md border border-linha bg-linha">
+            {DIAS_SEMANA_CURTO.map((d) => (
+              <div key={d} className="bg-fundo px-2 py-1 text-xs uppercase tracking-wide text-texto-suave">{d}</div>
+            ))}
+            {Array.from({ length: diasDoMes(aberto!)[0].diaSemana }, (_, i) => <div key={`v${i}`} className="bg-fundo" />)}
+            {diasDoMes(aberto!).map((d) => (
+              <div key={d.data} className={`min-h-28 space-y-1 p-1.5 ${d.data === dataDeHoje() ? 'bg-fundo ring-2 ring-inset ring-musgo' : 'bg-superficie'}`}>
+                <span className={`text-sm ${d.data === dataDeHoje() ? 'font-semibold text-musgo' : 'text-texto-suave'}`}>{d.dia}</span>
+                {(porDia.get(d.data) ?? []).map((p) => (
+                  <a key={p.id} href={`#post-${p.id}`} className={`block space-y-1 rounded-md border bg-superficie p-1.5 text-left shadow-suave hover:border-marrom ${p.id in ajustes ? 'border-marrom' : 'border-linha'}`}>
+                    {p.tags && p.tags.length > 0 && (
+                      <span className="flex flex-wrap gap-1">{p.tags.map((t) => <ChipTag key={t.nome} tag={t} />)}</span>
+                    )}
+                    <span className="block text-xs font-medium leading-snug text-texto">{p.tema || 'Post'}</span>
+                    <span className="block text-[0.65rem] text-texto-suave">{FORMATO_ROTULO[p.formato]}{p.horario ? ` · ${p.horario.slice(0, 5)}` : ''}</span>
+                  </a>
+                ))}
+              </div>
+            ))}
+          </div>
+          <p className="mt-2 text-sm text-texto-suave">Toque em um post para ver os detalhes {podeDecidir ? 'e pedir ajuste' : ''} logo abaixo.</p>
+        </div>
+      )}
       {cal.posts.length === 0 && <p className="text-texto-suave">Nenhum post neste mês.</p>}
       <ol className="space-y-4" aria-label="Posts do mês">
         {[...porDia.entries()].map(([dia, itens]) => (
@@ -136,13 +162,15 @@ export default function PortalCalendarioEditorial() {
               {itens.map((p) => {
                 const marcado = p.id in ajustes
                 return (
-                  <li key={p.id} className={`space-y-2 rounded-[16px] border bg-superficie p-4 shadow-suave ${marcado ? 'border-marrom' : 'border-linha'}`}>
+                  <li key={p.id} id={`post-${p.id}`} className={`scroll-mt-24 space-y-2 rounded-[16px] border bg-superficie p-4 shadow-suave ${marcado ? 'border-marrom' : 'border-linha'}`}>
+                    {p.tags && p.tags.length > 0 && <div className="flex flex-wrap gap-1">{p.tags.map((t) => <ChipTag key={t.nome} tag={t} />)}</div>}
                     <p className="eyebrow">
                       {FORMATO_ROTULO[p.formato]}
                       {p.pilar ? ` · ${p.pilar}` : ''}
                       {p.horario ? ` · ${p.horario.slice(0, 5)}` : ''}
                     </p>
                     <p className="font-titulo text-2xl leading-snug">{p.tema || 'Post'}</p>
+                    {p.objetivo && <p className="text-sm"><strong>Objetivo:</strong> {p.objetivo}</p>}
                     {p.gancho && <p className="text-texto-suave">Gancho: {p.gancho}</p>}
                     {p.legenda && (
                       <details>

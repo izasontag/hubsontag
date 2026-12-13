@@ -79,8 +79,13 @@ function Estrutura() {
               Calendário editorial{(dados.calendario_aguardando ?? 0) > 0 ? ` (${dados.calendario_aguardando})` : ''}
             </NavLink>
           )}
-          <NavLink to={`${base}/calendario`} className={link}>
-            Calendário
+          {!dados.tem_calendario && (
+            <NavLink to={`${base}/calendario`} className={link}>
+              Calendário
+            </NavLink>
+          )}
+          <NavLink to={`${base}/feed`} className={link}>
+            Prévia do feed
           </NavLink>
           {dados.tem_roteiros && (
             <NavLink to={`${base}/roteiros`} className={link}>
@@ -89,9 +94,6 @@ function Estrutura() {
           )}
           <NavLink to={`${base}/aprovacoes`} className={link}>
             Aprovações{aguardando > 0 ? ` (${aguardando})` : ''}
-          </NavLink>
-          <NavLink to={`${base}/feed`} className={link}>
-            Prévia do feed
           </NavLink>
           <NavLink to={`${base}/plano`} className={link}>
             Plano de ação

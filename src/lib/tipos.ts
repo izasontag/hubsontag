@@ -842,6 +842,8 @@ export interface PortalItemCalendario {
   pilar: string | null
   formato_cbs: string | null
   tema: string | null
+  objetivo?: string | null
+  tags?: { nome: string; cor: string }[]
   gancho: string | null
   legenda: string | null
 }
