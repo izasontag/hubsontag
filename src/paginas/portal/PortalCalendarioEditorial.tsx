@@ -81,7 +81,7 @@ export default function PortalCalendarioEditorial() {
   }
 
   if (!lista) return erro ? <Aviso tipo="erro">{erro}</Aviso> : <Esqueleto className="h-48" />
-  if (lista.length === 0) return <p className="text-texto-suave">Quando a Sontag enviar o calendário do mês para a sua aprovação, ele aparece aqui.</p>
+  if (lista.length === 0) return <p className="text-texto-suave">Quando a Sontag enviar o planejamento do mês, ele aparece aqui em formato de calendário, para você ver, aprovar ou pedir ajustes.</p>
   if (!cal) return erro ? <Aviso tipo="erro">{erro}</Aviso> : <Esqueleto className="h-48" />
 
   const podeDecidir = cal.status === 'enviado'

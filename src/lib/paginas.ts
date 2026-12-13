@@ -31,7 +31,6 @@ const carregadores = {
   portalAprovacoes: () => import('../paginas/portal/PortalAprovacoes'),
   portalFeed: () => import('../paginas/portal/PortalFeed'),
   portalPlano: () => import('../paginas/portal/PortalPlano'),
-  portalCalendario: () => import('../paginas/portal/PortalCalendario'),
   portalManual: () => import('../paginas/portal/PortalManual'),
   portalMateriais: () => import('../paginas/portal/PortalMateriais'),
   portalRelatorios: () => import('../paginas/portal/PortalRelatorios'),

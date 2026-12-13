@@ -51,7 +51,7 @@ function Rotas() {
             <Route path="aprovacoes" element={<Pagina.portalAprovacoes />} />
             <Route path="feed" element={<Pagina.portalFeed />} />
             <Route path="plano" element={<Pagina.portalPlano />} />
-            <Route path="calendario" element={<Pagina.portalCalendario />} />
+            <Route path="calendario" element={<Navigate to="../calendario-editorial" replace />} />
             <Route path="manual" element={<Pagina.portalManual />} />
             <Route path="materiais" element={<Pagina.portalMateriais />} />
             <Route path="relatorios" element={<Pagina.portalRelatorios />} />
