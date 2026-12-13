@@ -37,7 +37,6 @@ import { estiloTag } from './PaletaTags'
 export function ChipTag({ tag }: { tag: Pick<Tag, 'nome' | 'cor'> }) {
   return (
     <span className={`${base} inline-flex items-center gap-1 border-linha text-texto`} style={estiloTag(tag.cor)}>
-      <span aria-hidden className="inline-block h-2 w-2 rounded-full" style={{ background: tag.cor }} />
       {tag.nome}
     </span>
   )

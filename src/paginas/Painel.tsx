@@ -5,13 +5,11 @@ import { NumeroAnimado, Revelar } from '../componentes/animacao'
 import AtalhosPainel from '../componentes/AtalhosPainel'
 import ContasProximas from '../componentes/ContasProximas'
 import { Carimbo, giro, Ticker } from '../componentes/Decor'
-import { MiniaturaMidia } from '../componentes/Midias'
 import { SeloStatus } from '../componentes/Selos'
 import { btnPrimario, btnSecundario, CabecalhoPagina, Cartao, formatarData } from '../componentes/ui'
 import VersiculoDoDia from '../componentes/VersiculoDoDia'
 import { useAuth } from '../lib/auth'
 import { contagem, dataDeHoje } from '../lib/datas'
-import { paraVista } from '../lib/midias'
 import { supabase } from '../lib/supabase'
 import { TIPO_TAREFA_ROTULO } from '../lib/tipos'
 import type { Evento, PostCompleto, TipoTarefa } from '../lib/tipos'
@@ -217,9 +215,6 @@ export default function Painel() {
                       to={`/app/clientes/${p.cliente_id}?aba=calendario`}
                       className="flex items-center gap-4 rounded-md border border-linha bg-superficie p-3 shadow-suave transition duration-300 hover:-translate-y-0.5 hover:border-azul hover:shadow-elevada"
                     >
-                      <span className="polaroid fita shrink-0" style={giro(n + 2)}>
-                        <MiniaturaMidia midias={p.post_midias.map(paraVista)} alt="" className="h-16 w-16 rounded-[2px]" />
-                      </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-xs text-texto-suave">
                           {p.cliente?.nome} · {formatarData(p.data_publicacao).slice(0, 5)}

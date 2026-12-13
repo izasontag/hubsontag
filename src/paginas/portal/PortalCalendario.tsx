@@ -7,7 +7,6 @@ import PainelDecisao from '../../componentes/portal/PainelDecisao'
 import { ChipTag, SeloDesempenho, SeloStatus } from '../../componentes/Selos'
 import { btnSecundario } from '../../componentes/ui'
 import { DIAS_SEMANA_CURTO, dataDeHoje, diaSemanaLongo, diasDoMes, mesDeHoje } from '../../lib/datas'
-import { MiniaturaMidia } from '../../componentes/Midias'
 import { usePortal } from '../../lib/portal'
 import { FORMATO_ROTULO } from '../../lib/tipos'
 import type { PortalPost } from '../../lib/tipos'
@@ -17,18 +16,21 @@ function Cartao({ post, vertical, onAbrir }: { post: PortalPost; vertical?: bool
     <button
       type="button"
       onClick={() => onAbrir(post.id)}
-      className={`flex w-full cursor-pointer gap-2 rounded-sm border border-linha bg-superficie p-2 text-left hover:border-marrom ${vertical ? 'flex-col' : ''}`}
+      className={`flex w-full cursor-pointer gap-2 rounded-md border border-linha bg-superficie p-2.5 text-left shadow-suave hover:border-marrom ${vertical ? 'flex-col' : ''}`}
     >
-      <MiniaturaMidia midias={post.midias} alt="" className={`shrink-0 rounded-sm ${vertical ? 'h-20 w-full' : 'h-12 w-12'}`} />
       <span className="w-full min-w-0 flex-1 space-y-1">
-        <span className="block truncate text-sm text-texto">{post.tema || 'Post'}</span>
+        {post.tags.length > 0 && (
+          <span className="flex flex-wrap gap-1">
+            {post.tags.map((t) => (
+              <ChipTag key={t.nome} tag={t} />
+            ))}
+          </span>
+        )}
+        <span className={`block text-sm font-medium leading-snug text-texto ${vertical ? 'line-clamp-3' : ''}`}>{post.tema || 'Post'}</span>
         <span className="block text-xs text-texto-suave">{FORMATO_ROTULO[post.formato]}</span>
         <span className="flex flex-wrap gap-1">
           <SeloStatus status={post.status} />
           {post.desempenho && <SeloDesempenho desempenho={post.desempenho} />}
-          {post.tags.map((t) => (
-            <ChipTag key={t.nome} tag={t} />
-          ))}
         </span>
       </span>
     </button>
