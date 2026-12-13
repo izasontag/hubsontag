@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { ChipTag } from '../../componentes/Selos'
+import PaletaTags from '../../componentes/PaletaTags'
 import { Aviso, btnPrimario, Campo, inputCls } from '../../componentes/ui'
 import { supabase } from '../../lib/supabase'
 import type { Tag } from '../../lib/tipos'
@@ -14,7 +15,7 @@ interface Props {
 
 export default function GerenciarTags({ clienteId, tags, dona, onMudou }: Props) {
   const [nome, setNome] = useState('')
-  const [cor, setCor] = useState('#5C6B47')
+  const [cor, setCor] = useState('#448361')
   const [geral, setGeral] = useState(false)
   const [erro, setErro] = useState('')
 
@@ -56,18 +57,18 @@ export default function GerenciarTags({ clienteId, tags, dona, onMudou }: Props)
             </li>
           ))}
         </ul>
-        <form onSubmit={adicionar} className="grid items-end gap-3 sm:grid-cols-[1fr_6rem_auto]">
+        <form onSubmit={adicionar} className="grid items-end gap-3 sm:grid-cols-[1fr_auto]">
           <Campo rotulo="Nome da tag">
             <input required className={inputCls} value={nome} onChange={(e) => setNome(e.target.value)} />
-          </Campo>
-          <Campo rotulo="Cor">
-            <input type="color" className={`${inputCls} cursor-pointer p-1`} value={cor} onChange={(e) => setCor(e.target.value)} />
           </Campo>
           <button type="submit" className={btnPrimario}>
             Criar tag
           </button>
+          <div className="sm:col-span-3">
+            <PaletaTags valor={cor} onChange={setCor} />
+          </div>
           {dona && (
-            <label className="flex min-h-11 items-center gap-2 text-sm sm:col-span-3">
+            <label className="flex min-h-11 items-center gap-2 text-sm sm:col-span-2">
               <input type="checkbox" checked={geral} onChange={(e) => setGeral(e.target.checked)} className="h-5 w-5" />
               Tag geral (aparece para todos os clientes)
             </label>

@@ -3,7 +3,6 @@ import type { FormEvent } from 'react'
 import { dataDeHoje } from '../lib/datas'
 import { useEscape, useTravaRolagem } from '../lib/trava'
 import Portal from './Portal'
-import { enviarCapa, enviarMidia, linkValido, paraVista, urlPublica, validarArquivo } from '../lib/midias'
 import { supabase } from '../lib/supabase'
 import {
   DESEMPENHO_ROTULO,
@@ -14,7 +13,7 @@ import {
 } from '../lib/tipos'
 import type { ClienteResumo, Desempenho, FormatoPost, Midia, PostCompleto, StatusPost, Tag } from '../lib/tipos'
 import ConversaPost from './ConversaPost'
-import { MidiaItem } from './Midias'
+import PaletaTags, { estiloTag } from './PaletaTags'
 import { Aviso, btnPrimario, btnSecundario, Campo, inputCls } from './ui'
 
 interface Props {
@@ -45,6 +44,7 @@ export default function PostEditor({ post, dataInicial, clienteIdInicial, client
   const [pilar, setPilar] = useState(post?.pilar ?? '')
   const [formatoCbs, setFormatoCbs] = useState(post?.formato_cbs ?? '')
   const [tema, setTema] = useState(post?.tema ?? '')
+  const [objetivo, setObjetivo] = useState(post?.objetivo ?? '')
   const [gancho, setGancho] = useState(post?.gancho ?? '')
   const [copia, setCopia] = useState(post?.copy ?? '')
   const [legenda, setLegenda] = useState(post?.legenda ?? '')
@@ -58,13 +58,15 @@ export default function PostEditor({ post, dataInicial, clienteIdInicial, client
   const [tagsEscolhidas, setTagsEscolhidas] = useState<string[]>(post?.post_tags.map((t) => t.tag_id) ?? [])
 
   const [midias, setMidias] = useState<Midia[]>([])
-  const [linkVideo, setLinkVideo] = useState('')
   const [erro, setErro] = useState('')
   const [ok, setOk] = useState('')
   const [salvando, setSalvando] = useState(false)
-  const [enviando, setEnviando] = useState(false)
+  const [criandoTag, setCriandoTag] = useState(false)
+  const [novaTag, setNovaTag] = useState('')
+  const [corNovaTag, setCorNovaTag] = useState('#448361')
+  const [tagsNovas, setTagsNovas] = useState<Tag[]>([])
 
-  const tagsDoCliente = tags.filter((t) => t.cliente_id === null || t.cliente_id === clienteId)
+  const tagsDoCliente = [...tags, ...tagsNovas.filter((n) => !tags.some((t) => t.id === n.id))].filter((t) => t.cliente_id === null || t.cliente_id === clienteId)
   const mostrarDesempenho = status === 'publicado' || Boolean(post?.desempenho)
 
   useTravaRolagem()
@@ -82,6 +84,23 @@ export default function PostEditor({ post, dataInicial, clienteIdInicial, client
   const alternarTag = (id: string) =>
     setTagsEscolhidas((atual) => (atual.includes(id) ? atual.filter((t) => t !== id) : [...atual, id]))
 
+  async function criarTag() {
+    const nome = novaTag.trim()
+    if (!nome || !clienteId) return setErro('Escreva o nome da tag.')
+    setErro('')
+    const { data: nova, error } = await supabase
+      .from('tags')
+      .insert({ nome, cor: corNovaTag, cliente_id: clienteId })
+      .select('id, nome, cor, cliente_id')
+      .single()
+    if (error || !nova) return setErro('Não foi possível criar a tag.')
+    setTagsNovas((l) => [...l, nova as Tag])
+    setTagsEscolhidas((l) => [...l, (nova as Tag).id])
+    setNovaTag('')
+    setCriandoTag(false)
+    onSalvo()
+  }
+
   async function salvar(e: FormEvent) {
     e.preventDefault()
     setErro('')
@@ -96,6 +115,7 @@ export default function PostEditor({ post, dataInicial, clienteIdInicial, client
       pilar: nuloSeVazio(pilar),
       formato_cbs: nuloSeVazio(formatoCbs),
       tema: nuloSeVazio(tema),
+      objetivo: nuloSeVazio(objetivo),
       gancho: nuloSeVazio(gancho),
       copy: nuloSeVazio(copia),
       legenda: nuloSeVazio(legenda),
@@ -127,80 +147,7 @@ export default function PostEditor({ post, dataInicial, clienteIdInicial, client
 
     const eraNovo = !postId
     setPostId(id)
-    setOk(eraNovo ? 'Post criado. Agora você pode adicionar as artes.' : 'Salvo.')
-    onSalvo()
-  }
-
-  async function enviarArtes(arquivos: FileList | null) {
-    if (!arquivos || !postId) return
-    setErro('')
-    setEnviando(true)
-    let proxima = midias.reduce((max, m) => Math.max(max, m.ordem), -1) + 1
-    for (const arquivo of Array.from(arquivos)) {
-      const problema = validarArquivo(arquivo) ?? (await enviarMidia(clienteId, postId, arquivo, proxima))
-      if (problema) setErro(problema)
-      else proxima += 1
-    }
-    await carregarMidias(postId)
-    setEnviando(false)
-    onSalvo()
-  }
-
-  async function adicionarLink() {
-    if (!postId) return
-    setErro('')
-    if (!linkValido(linkVideo)) return setErro('O link do vídeo precisa começar com http:// ou https://')
-    const ordem = midias.reduce((max, m) => Math.max(max, m.ordem), -1) + 1
-    const { error } = await supabase
-      .from('post_midias')
-      .insert({ post_id: postId, tipo: 'video', link_externo: linkVideo.trim(), ordem })
-    if (error) return setErro('Não foi possível salvar o link.')
-    setLinkVideo('')
-    await carregarMidias(postId)
-    onSalvo()
-  }
-
-  async function moverArte(indice: number, delta: -1 | 1) {
-    if (!postId) return
-    const alvo = indice + delta
-    if (alvo < 0 || alvo >= midias.length) return
-    const nova = [...midias]
-    ;[nova[indice], nova[alvo]] = [nova[alvo], nova[indice]]
-    const mudou = nova.map((m, i) => ({ m, i })).filter(({ m, i }) => m.ordem !== i)
-    await Promise.all(mudou.map(({ m, i }) => supabase.from('post_midias').update({ ordem: i }).eq('id', m.id)))
-    await carregarMidias(postId)
-    onSalvo()
-  }
-
-  async function trocarCapa(m: Midia, arquivo: File | undefined) {
-    if (!arquivo || !postId) return
-    setErro('')
-    const { caminho, erro: problema } = await enviarCapa(clienteId, postId, arquivo)
-    if (!caminho) return setErro(problema ?? 'Não foi possível enviar a capa.')
-    const { error } = await supabase.from('post_midias').update({ capa_storage: caminho }).eq('id', m.id)
-    if (error) {
-      await supabase.storage.from('posts').remove([caminho])
-      return setErro('Não foi possível salvar a capa.')
-    }
-    if (m.capa_storage) await supabase.storage.from('posts').remove([m.capa_storage])
-    await carregarMidias(postId)
-    onSalvo()
-  }
-
-  async function tirarCapa(m: Midia) {
-    if (!postId || !m.capa_storage) return
-    await supabase.from('post_midias').update({ capa_storage: null }).eq('id', m.id)
-    await supabase.storage.from('posts').remove([m.capa_storage])
-    await carregarMidias(postId)
-    onSalvo()
-  }
-
-  async function removerArte(m: Midia) {
-    if (!postId || !window.confirm('Remover este item?')) return
-    const arquivos = [m.caminho_storage, m.capa_storage].filter((c): c is string => Boolean(c))
-    if (arquivos.length) await supabase.storage.from('posts').remove(arquivos)
-    await supabase.from('post_midias').delete().eq('id', m.id)
-    await carregarMidias(postId)
+    setOk(eraNovo ? 'Post criado.' : 'Salvo.')
     onSalvo()
   }
 
@@ -220,6 +167,7 @@ export default function PostEditor({ post, dataInicial, clienteIdInicial, client
         pilar: nuloSeVazio(pilar),
         formato_cbs: nuloSeVazio(formatoCbs),
         tema: `${tema.trim() || 'Post'} (cópia)`,
+        objetivo: nuloSeVazio(objetivo),
         gancho: nuloSeVazio(gancho),
         copy: nuloSeVazio(copia),
         legenda: nuloSeVazio(legenda),
@@ -303,8 +251,11 @@ export default function PostEditor({ post, dataInicial, clienteIdInicial, client
               <input className={inputCls} value={formatoCbs} onChange={(e) => setFormatoCbs(e.target.value)} />
             </Campo>
           </div>
-          <Campo rotulo="Tema">
-            <input className={inputCls} value={tema} onChange={(e) => setTema(e.target.value)} />
+          <Campo rotulo="Título / tema">
+            <input className={inputCls} placeholder="Ex.: 3 erros que travam suas vendas" value={tema} onChange={(e) => setTema(e.target.value)} />
+          </Campo>
+          <Campo rotulo="Objetivo do post">
+            <textarea rows={2} className={inputCls} placeholder="Ex.: gerar salvamentos e mostrar autoridade" value={objetivo} onChange={(e) => setObjetivo(e.target.value)} />
           </Campo>
           <Campo rotulo="Gancho">
             <textarea rows={2} className={inputCls} value={gancho} onChange={(e) => setGancho(e.target.value)} />
@@ -318,9 +269,8 @@ export default function PostEditor({ post, dataInicial, clienteIdInicial, client
 
           <fieldset>
             <legend className="mb-1 text-sm text-texto-suave">Tags</legend>
-            {tagsDoCliente.length === 0 ? (
-              <p className="text-sm text-texto-suave">Nenhuma tag ainda. Crie em "Tags" na aba Calendário do cliente.</p>
-            ) : (
+            {tagsDoCliente.length === 0 && <p className="mb-2 text-sm text-texto-suave">Nenhuma tag ainda. Crie a primeira aqui embaixo.</p>}
+            {(
               <div className="flex flex-wrap gap-2">
                 {tagsDoCliente.map((t) => {
                   const ligada = tagsEscolhidas.includes(t.id)
@@ -330,8 +280,9 @@ export default function PostEditor({ post, dataInicial, clienteIdInicial, client
                       type="button"
                       aria-pressed={ligada}
                       onClick={() => alternarTag(t.id)}
-                      className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border px-3 text-sm ${
-                        ligada ? 'border-marrom bg-superficie font-medium text-texto' : 'border-linha text-texto-suave'
+                      style={ligada ? estiloTag(t.cor) : undefined}
+                      className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm ${
+                        ligada ? 'font-medium text-texto' : 'border-linha text-texto-suave'
                       }`}
                     >
                       <span aria-hidden className="inline-block h-3 w-3 rounded-full" style={{ background: t.cor }} />
@@ -340,6 +291,20 @@ export default function PostEditor({ post, dataInicial, clienteIdInicial, client
                     </button>
                   )
                 })}
+                <button type="button" className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-dashed border-linha px-4 text-sm text-texto-suave" onClick={() => setCriandoTag((v) => !v)}>
+                  + Nova tag
+                </button>
+              </div>
+            )}
+            {criandoTag && (
+              <div className="mt-3 space-y-3 rounded-md border border-linha bg-superficie p-3">
+                <Campo rotulo="Nome da tag">
+                  <input className={inputCls} value={novaTag} onChange={(e) => setNovaTag(e.target.value)} />
+                </Campo>
+                <PaletaTags valor={corNovaTag} onChange={setCorNovaTag} />
+                <button type="button" className={btnSecundario} onClick={() => void criarTag()}>
+                  Criar e marcar
+                </button>
               </div>
             )}
           </fieldset>
@@ -396,74 +361,6 @@ export default function PostEditor({ post, dataInicial, clienteIdInicial, client
           </div>
         </form>
 
-        <section className="mt-8 space-y-3 border-t border-linha pt-6">
-          <h3 className="font-titulo text-2xl font-semibold text-marrom">Artes e vídeos</h3>
-          {!postId ? (
-            <p className="text-sm text-texto-suave">Salve o post primeiro para poder adicionar as artes.</p>
-          ) : (
-            <>
-              <p className="text-sm text-texto-suave">
-                Imagens de até 10 MB e vídeos de até 50 MB. O primeiro item é a miniatura no calendário. Para vídeos
-                maiores, cole um link abaixo.
-              </p>
-              <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {midias.map((m, i) => (
-                  <li key={m.id} className="space-y-2 rounded-sm border border-linha bg-superficie p-2">
-                    <MidiaItem midia={paraVista(m)} alt={`Item ${i + 1}`} className="aspect-square w-full rounded-sm object-cover" />
-                    {m.tipo === 'video' && (
-                      <div className="space-y-1">
-                        {m.capa_storage ? (
-                          <img src={urlPublica(m.capa_storage)} alt={`Capa do vídeo ${i + 1}`} className="h-16 w-full rounded-sm object-cover" />
-                        ) : (
-                          <p className="text-xs text-texto-suave">Sem capa</p>
-                        )}
-                        <label className={`${btnSecundario} w-full focus-within:ring-2 focus-within:ring-marrom`}>
-                          {m.capa_storage ? 'Trocar capa' : 'Adicionar capa'}
-                          <input type="file" accept="image/*" className="sr-only" onChange={(e) => { void trocarCapa(m, e.target.files?.[0]); e.target.value = '' }} />
-                        </label>
-                        {m.capa_storage && (
-                          <button type="button" className={`${btnSecundario} w-full`} onClick={() => void tirarCapa(m)}>
-                            Tirar capa
-                          </button>
-                        )}
-                      </div>
-                    )}
-                    <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs text-texto-suave">
-                        {m.tipo === 'video' ? 'Vídeo' : 'Arte'} {i + 1}
-                      </span>
-                      <span className="flex gap-1">
-                        <button type="button" aria-label={`Mover item ${i + 1} para trás`} disabled={i === 0} onClick={() => void moverArte(i, -1)} className="h-11 w-11 cursor-pointer rounded-sm border border-linha disabled:opacity-40">
-                          &larr;
-                        </button>
-                        <button type="button" aria-label={`Mover item ${i + 1} para frente`} disabled={i === midias.length - 1} onClick={() => void moverArte(i, 1)} className="h-11 w-11 cursor-pointer rounded-sm border border-linha disabled:opacity-40">
-                          &rarr;
-                        </button>
-                      </span>
-                    </div>
-                    <button type="button" className={`${btnSecundario} w-full`} onClick={() => void removerArte(m)}>
-                      Remover
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <label className={`${btnSecundario} focus-within:ring-2 focus-within:ring-marrom ${enviando ? 'opacity-50' : ''}`}>
-                {enviando ? 'Enviando...' : 'Adicionar imagens ou vídeo'}
-                <input type="file" accept="image/*,video/*" multiple className="sr-only" disabled={enviando} onChange={(e) => { void enviarArtes(e.target.files); e.target.value = '' }} />
-              </label>
-              <div className="flex flex-wrap items-end gap-3">
-                <div className="min-w-60 flex-1">
-                  <Campo rotulo="Ou vídeo por link (Drive, YouTube não listado...)">
-                    <input className={inputCls} placeholder="https://..." value={linkVideo} onChange={(e) => setLinkVideo(e.target.value)} />
-                  </Campo>
-                </div>
-                <button type="button" className={btnSecundario} onClick={() => void adicionarLink()}>
-                  Adicionar link
-                </button>
-              </div>
-            </>
-          )}
-        </section>
         {postId && <ConversaPost postId={postId} onMudou={onSalvo} />}
         </div>
       </div>

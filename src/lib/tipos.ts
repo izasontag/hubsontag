@@ -193,6 +193,7 @@ export interface Post {
   pilar: string | null
   formato_cbs: string | null
   tema: string | null
+  objetivo: string | null
   gancho: string | null
   copy: string | null
   legenda: string | null
