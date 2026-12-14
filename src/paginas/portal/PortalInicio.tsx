@@ -3,6 +3,7 @@ import { Revelar } from '../../componentes/animacao'
 import { SeloStatus } from '../../componentes/Selos'
 import { Cartao, formatarData, Titulo } from '../../componentes/ui'
 import { dataDeHoje } from '../../lib/datas'
+import InstalarApp from '../../componentes/InstalarApp'
 import { usePortal } from '../../lib/portal'
 
 const somarDias = (data: string, dias: number) => {
@@ -50,6 +51,8 @@ export default function PortalInicio() {
         </h2>
         <p className="max-w-2xl text-texto-suave">Aqui você acompanha o seu conteúdo sem precisar perguntar. Comece pelo que está esperando por você.</p>
       </div>
+
+      <InstalarApp />
 
       <Revelar>
         {pendencias.length > 0 ? (

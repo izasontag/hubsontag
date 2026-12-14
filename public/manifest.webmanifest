@@ -9,6 +9,11 @@
   "orientation": "portrait-primary",
   "background_color": "#F4EFE6",
   "theme_color": "#F4EFE6",
+  "shortcuts": [
+    { "name": "Calendário", "url": "/app/calendario", "icons": [{ "src": "/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Tarefas", "url": "/app/tarefas", "icons": [{ "src": "/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Clientes", "url": "/app/clientes", "icons": [{ "src": "/icone-192.png", "sizes": "192x192" }] }
+  ],
   "icons": [
     { "src": "/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

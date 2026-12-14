@@ -525,3 +525,27 @@ button:not(:disabled):active {
     font-size: 16px !important;
   }
 }
+
+/* Como aplicativo no celular: respeita a barra do aparelho e evita toques "azulados". */
+.barra-baixo {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea,
+  [contenteditable],
+  p,
+  li,
+  td {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}

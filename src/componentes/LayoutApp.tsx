@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { LogoCompleta } from './Logo'
+import InstalarApp from './InstalarApp'
 import { Esqueleto } from './ui'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -145,6 +146,7 @@ function Rodape() {
   const { perfil, sair } = useAuth()
   return (
     <div className="mb-3">
+    <InstalarApp className="mx-3 mb-2 flex flex-col items-center" />
     <div className="mx-3 mb-1 flex items-center justify-between gap-3 rounded-full bg-areia px-5 py-2 text-sm">
       <span className="min-w-0 truncate text-texto-suave">{perfil?.nome}</span>
       <button onClick={() => void sair()} className="inline-flex min-h-11 cursor-pointer items-center px-1 underline decoration-linha underline-offset-4 transition-colors hover:text-azul">
@@ -239,7 +241,7 @@ export default function LayoutApp() {
         </div>
       )}
 
-      <main className="min-w-0 px-4 py-10 sm:px-8 lg:px-14 lg:py-12">
+      <main className="min-w-0 px-4 py-10 pb-28 sm:px-8 lg:px-14 lg:py-12 lg:pb-12">
         <div key={pathname} className="anim-entrar mx-auto max-w-6xl">
           <Suspense fallback={<div className="space-y-4"><Esqueleto className="h-24" /><Esqueleto className="h-48" /></div>}>
             <Outlet />
@@ -247,11 +249,31 @@ export default function LayoutApp() {
         </div>
       </main>
 
+      {/* celular: barra de baixo, como em um aplicativo */}
+      <nav aria-label="Atalhos" className="nao-imprimir barra-baixo fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-linha bg-superficie lg:hidden">
+        {[
+          { para: '/app', t: 'Painel', fim: true, icone: <IconePainel />, n: 0, r: '' },
+          { para: '/app/clientes', t: 'Clientes', fim: false, icone: <IconeClientes />, n: contadores.ajustes, r: 'posts com ajuste pedido' },
+          { para: '/app/calendario', t: 'Calendário', fim: false, icone: <IconeCalendario />, n: 0, r: '' },
+          { para: '/app/tarefas', t: 'Tarefas', fim: false, icone: <IconeTarefas />, n: contadores.tarefas, r: 'tarefas atrasadas' },
+        ].map((x) => (
+          <NavLink key={x.para} to={x.para} end={x.fim} className={({ isActive }) => `relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.68rem] tracking-wide ${isActive ? 'font-medium text-azul-escuro' : 'text-texto-suave'}`}>
+            {x.icone}
+            {x.t}
+            {x.n > 0 && <span className="absolute right-[22%] top-1.5 h-2.5 w-2.5 rounded-full bg-mostarda ring-2 ring-superficie" role="status" aria-label={`${x.n} ${x.r}`} />}
+          </NavLink>
+        ))}
+        <button type="button" onClick={() => setAberto(true)} aria-label="Abrir menu" className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-0.5 text-[0.68rem] tracking-wide text-texto-suave">
+          <IconeMenu />
+          Mais
+        </button>
+      </nav>
+
       <button
         type="button"
         onClick={() => setRapido(true)}
         aria-label="Lançamento rápido"
-        className="nao-imprimir fixed bottom-24 right-4 z-40 flex h-14 cursor-pointer items-center gap-2 rounded-full bg-azul px-5 text-sm font-medium text-superficie shadow-elevada transition-transform duration-300 hover:-translate-y-0.5 active:scale-95 lg:bottom-6 lg:right-6"
+        className="nao-imprimir fixed bottom-24 right-4 z-40 mb-[env(safe-area-inset-bottom)] flex h-14 cursor-pointer items-center gap-2 rounded-full bg-azul px-5 text-sm font-medium text-superficie shadow-elevada transition-transform duration-300 hover:-translate-y-0.5 active:scale-95 lg:bottom-6 lg:right-6"
       >
         <IconeMais />
         Lançar

@@ -352,3 +352,9 @@ Construa uma fase por vez. Cada fase precisa estar funcionando e publicada antes
 
 - O post do calendário é só texto: título/tema, **objetivo** (`posts.objetivo`, migração `025_post_objetivo.sql`), gancho, copy, legenda e **tags coloridas** estilo Notion (paleta de 9 cores em `PaletaTags.tsx`, criação de tag dentro do próprio post). O editor não tem mais artes; o cartão do calendário e do Painel não mostra miniatura. A aba Aprovações (rodadas) continua aceitando artes.
 - Portal: o **Calendário editorial** mostra o mês numa grade de calendário (a partir de `md`; no celular, a lista), com tags e objetivo (`portal_calendario_mes` redefinida na migração `026_calendario_portal_tags.sql`). O menu "Calendário" simples foi removido (a rota antiga redireciona); o menu mostra só "Calendário editorial", sempre visível. A **Prévia do feed** fica ao lado do calendário no menu e mostra o título do post quando não há arte.
+
+### App no celular: melhorias (PWA)
+
+- No celular a área interna tem **barra de baixo** (Painel, Clientes, Calendário, Tarefas, Mais) com bolinha de aviso nos contadores; respeita a área segura do iPhone (`viewport-fit=cover`, `.barra-baixo`). Em modo app (`display-mode: standalone`) não há seleção de texto acidental nem "puxar para atualizar" do navegador.
+- `manifest.webmanifest` tem **atalhos** (segurar o ícone: Calendário, Tarefas, Clientes).
+- Botão **"Instalar como app"** (`componentes/InstalarApp.tsx`): no menu lateral da área interna e no início do portal do cliente. Android e computador abrem a janela de instalação; no iPhone mostra o passo a passo; some quando já está instalado.
