@@ -832,6 +832,7 @@ export interface CalendarioMensal {
   decidido_em: string | null
   mensagem: string | null
   ajustes: AjusteCalendario[]
+  ajustes_feitos?: { ref: string | null; ids: string[] } | null
 }
 
 export interface PortalItemCalendario {

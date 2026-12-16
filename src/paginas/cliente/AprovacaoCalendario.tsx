@@ -58,6 +58,21 @@ export default function AprovacaoCalendario({ cliente, mes, posts, onMudou }: { 
     void carregar()
   }
 
+  const feitos = new Set(cal?.ajustes_feitos && cal.ajustes_feitos.ref === cal.decidido_em ? cal.ajustes_feitos.ids : [])
+  async function alternarFeito(postId: string) {
+    if (!cal) return
+    const ids = new Set(feitos)
+    if (ids.has(postId)) ids.delete(postId)
+    else ids.add(postId)
+    const novo = { ref: cal.decidido_em, ids: [...ids] }
+    setCal({ ...cal, ajustes_feitos: novo })
+    const { error } = await supabase.from('calendarios_mensais').update({ ajustes_feitos: novo }).eq('id', cal.id)
+    if (error) {
+      setErro('Não foi possível salvar. Confira se o arquivo 027_ajustes_realizados.sql foi rodado no Supabase.')
+      void carregar()
+    }
+  }
+
   async function copiar() {
     try {
       await navigator.clipboard.writeText(link)
@@ -95,16 +110,26 @@ export default function AprovacaoCalendario({ cliente, mes, posts, onMudou }: { 
           <p className="font-medium text-red-800">{cliente.nome} pediu ajustes.</p>
           {cal.mensagem && <p className="whitespace-pre-wrap">Recado: {cal.mensagem}</p>}
           {cal.ajustes.length > 0 && (
-            <ul className="list-disc space-y-1 pl-5">
+            <ul className="space-y-1">
               {cal.ajustes.map((a, i) => (
                 <li key={`${a.post_id}-${i}`}>
-                  <strong>{temas.get(a.post_id) ?? 'Post'}</strong>
-                  {a.nota ? `: ${a.nota}` : ''}
+                  <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1">
+                    <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0" checked={feitos.has(a.post_id)} onChange={() => void alternarFeito(a.post_id)} />
+                    <span className={feitos.has(a.post_id) ? 'text-texto-suave line-through' : ''}>
+                      <strong>{temas.get(a.post_id) ?? 'Post'}</strong>
+                      {a.nota ? `: ${a.nota}` : ''}
+                    </span>
+                  </label>
                 </li>
               ))}
             </ul>
           )}
-          <p className="text-texto-suave">Ajuste os posts no calendário e use "Reenviar para aprovação".</p>
+          {cal.ajustes.length > 0 && (
+            <p className="font-medium text-marrom-escuro">
+              {feitos.size >= cal.ajustes.length ? 'Todos os ajustes foram feitos. Agora é só reenviar para aprovação.' : `${feitos.size} de ${cal.ajustes.length} ajustes feitos.`}
+            </p>
+          )}
+          <p className="text-texto-suave">Marque cada ajuste que você já fez, mude os posts no calendário e use "Reenviar para aprovação".</p>
         </div>
       )}
       {erro && <Aviso tipo="erro">{erro}</Aviso>}

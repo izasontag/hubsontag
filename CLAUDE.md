@@ -358,3 +358,8 @@ Construa uma fase por vez. Cada fase precisa estar funcionando e publicada antes
 - No celular a área interna tem **barra de baixo** (Painel, Clientes, Calendário, Tarefas, Mais) com bolinha de aviso nos contadores; respeita a área segura do iPhone (`viewport-fit=cover`, `.barra-baixo`). Em modo app (`display-mode: standalone`) não há seleção de texto acidental nem "puxar para atualizar" do navegador.
 - `manifest.webmanifest` tem **atalhos** (segurar o ícone: Calendário, Tarefas, Clientes).
 - Botão **"Instalar como app"** (`componentes/InstalarApp.tsx`): no menu lateral da área interna e no início do portal do cliente. Android e computador abrem a janela de instalação; no iPhone mostra o passo a passo; some quando já está instalado.
+
+### Calendário do cliente: mover posts e ajustes realizados (027)
+
+- Na aba Calendário do cliente, **arrastar o post para outro dia** reagenda (computador); no celular há "Mudar o dia" em cada post. No editor do post, quando o cliente pediu ajuste, o botão **Ajuste realizado** devolve o status para Em aprovação.
+- No calendário editorial enviado, cada ajuste pedido pelo cliente tem uma caixa **marcar como feito** (contagem "X de Y ajustes feitos"). Fica em `calendarios_mensais.ajustes_feitos` ({ref = decidido_em da resposta, ids}), migração `027_ajustes_realizados.sql`; uma nova resposta do cliente começa sem nada marcado. Só área interna.

@@ -118,7 +118,17 @@ export default function CalendarioMensal({ mes, posts, tags, mostrarCliente, eve
                 </button>
               </div>
               {eventosDoDia(d.data).map((e) => <ChipEvento key={e.id} e={e} />)}
-              {porDia(d.data).map((p) => cartao(p))}
+              {porDia(d.data).map((p) => (
+                <div key={p.id} className="space-y-1">
+                  {cartao(p)}
+                  {onMover && (
+                    <label className="flex min-h-11 items-center gap-2 pl-1 text-xs text-texto-suave">
+                      Mudar o dia
+                      <input type="date" aria-label={`Mudar o dia de ${p.tema || 'post'}`} className="min-h-11 rounded-sm border border-linha bg-superficie px-2 text-sm text-texto" value={p.data_publicacao} onChange={(e) => e.target.value && onMover(p.id, e.target.value)} />
+                    </label>
+                  )}
+                </div>
+              ))}
             </section>
           ))}
       </div>

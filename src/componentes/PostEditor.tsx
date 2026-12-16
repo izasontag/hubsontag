@@ -203,6 +203,14 @@ export default function PostEditor({ post, dataInicial, clienteIdInicial, client
         </div>
 
         <div className="rola-modal min-h-0 flex-1 overflow-y-auto px-4 pb-6 pt-4 sm:px-6">
+        {post?.status === 'ajuste_pedido' && status === 'ajuste_pedido' && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-red-800 bg-red-50 p-3 text-sm">
+            <p className="text-red-800">O cliente pediu ajuste neste post (veja os comentários abaixo). Quando terminar, toque em "Ajuste realizado" e depois em "Salvar alterações".</p>
+            <button type="button" className={btnSecundario} onClick={() => setStatus('em_aprovacao')}>
+              Ajuste realizado
+            </button>
+          </div>
+        )}
         <form onSubmit={salvar} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo rotulo="Cliente">

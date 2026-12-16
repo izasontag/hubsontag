@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import CalendarioMensal, { NavegacaoMes } from '../../componentes/CalendarioMensal'
 import PostEditor from '../../componentes/PostEditor'
-import { Aviso, btnPrimario, inputCls } from '../../componentes/ui'
+import { Aviso, btnPrimario, formatarData, inputCls } from '../../componentes/ui'
 import { useAuth } from '../../lib/auth'
 import { mesDeHoje } from '../../lib/datas'
+import { supabase } from '../../lib/supabase'
 import { STATUS_POST, STATUS_POST_ROTULO } from '../../lib/tipos'
 import type { Cliente, PostCompleto } from '../../lib/tipos'
 import { useCalendario } from '../../lib/useCalendario'
@@ -21,6 +22,7 @@ export default function CalendarioCliente({ cliente }: { cliente: Cliente }) {
   const [filtroTag, setFiltroTag] = useState('')
   const [filtroStatus, setFiltroStatus] = useState('')
   const [editor, setEditor] = useState<Editor | null>(null)
+  const [aviso, setAviso] = useState<{ tipo: 'erro' | 'ok'; texto: string } | null>(null)
   const { posts, tags, carregando, erro, recarregar } = useCalendario(mes, cliente.id)
 
   const dona = perfil?.papel === 'dona'
@@ -30,6 +32,16 @@ export default function CalendarioCliente({ cliente }: { cliente: Cliente }) {
       (!filtroTag || p.post_tags.some((t) => t.tag_id === filtroTag)) &&
       (!filtroStatus || p.status === filtroStatus),
   )
+  // reagendar: arraste o post para outro dia (computador) ou escolha a data (celular)
+  async function mover(id: string, data: string) {
+    const alvo = posts.find((p) => p.id === id)
+    if (!alvo || alvo.data_publicacao === data) return
+    setAviso(null)
+    const { error } = await supabase.from('posts').update({ data_publicacao: data }).eq('id', id)
+    if (error) return setAviso({ tipo: 'erro', texto: 'Não foi possível mudar a data do post.' })
+    setAviso({ tipo: 'ok', texto: `"${alvo.tema || 'Post'}" agora está em ${formatarData(data)}.` })
+    recarregar()
+  }
   const resumo = [{ id: cliente.id, nome: cliente.nome, cor_destaque: cliente.cor_destaque }]
 
   return (
@@ -65,12 +77,15 @@ export default function CalendarioCliente({ cliente }: { cliente: Cliente }) {
         </label>
       </div>
       <AprovacaoCalendario cliente={cliente} mes={mes} posts={posts} />
+      {aviso && <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>}
+      <p className="text-sm text-texto-suave">Dica: arraste um post para outro dia para mudar a data. No celular, abra o post ou use "Mudar o dia".</p>
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
       {carregando && <p className="text-sm text-texto-suave">Carregando...</p>}
       <CalendarioMensal
         mes={mes}
         posts={filtrados}
         tags={tags}
+        onMover={mover}
         onNovo={(data) => setEditor({ post: null, data })}
         onAbrir={(post) => setEditor({ post })}
       />
