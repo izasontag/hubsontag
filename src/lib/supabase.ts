@@ -11,4 +11,9 @@ const chave = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) || 
 
 export const supabaseConfigurado = Boolean(url && chave)
 
-export const supabase = createClient(url, chave)
+// O "lock" padrão do Supabase usa uma trava do navegador compartilhada entre abas e o app instalado.
+// Se uma aba antiga deixa essa trava presa, a página nova fica carregando para sempre. Aqui a trava
+// é desligada (cada aba cuida da própria sessão), o que evita esse travamento.
+export const supabase = createClient(url, chave, {
+  auth: { lock: async (_nome, _espera, fn) => await fn() },
+})

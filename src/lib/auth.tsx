@@ -30,6 +30,8 @@ export function ProvedorAuth({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let ativo = true
+    // segurança: se algo travar, depois de 8 s a tela sai do "carregando" e mostra o login
+    const limite = setTimeout(() => ativo && setCarregando(false), 8000)
     supabase.auth
       .getSession()
       .then(async ({ data }) => {
@@ -38,7 +40,10 @@ export function ProvedorAuth({ children }: { children: ReactNode }) {
         await carregarPerfil(data.session)
       })
       .catch(() => undefined)
-      .finally(() => ativo && setCarregando(false))
+      .finally(() => {
+        clearTimeout(limite)
+        if (ativo) setCarregando(false)
+      })
 
     const { data: escuta } = supabase.auth.onAuthStateChange((evento, nova) => {
       if (evento === 'INITIAL_SESSION') return
@@ -48,6 +53,7 @@ export function ProvedorAuth({ children }: { children: ReactNode }) {
     })
     return () => {
       ativo = false
+      clearTimeout(limite)
       escuta.subscription.unsubscribe()
     }
   }, [carregarPerfil])
