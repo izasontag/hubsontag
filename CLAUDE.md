@@ -46,8 +46,6 @@ Princípios:
 
 ## Identidade visual
 
-> **Atualização (estética "atelier"):** o visual vintage/terroso abaixo foi trocado pela estética do app "atelier" da Izadora: fundo creme `#F4EDE3` com listras finas, cartões `#FFFAF2` de 22px, texto `#2B1A12`, marrom-café `#3A2519` (menu lateral e barra de baixo escuros, com bolinhas), amarelo manteiga `#F3E6A0` (destaque do item ativo e anotações), caramelo `#94582A`. Fonte **Montserrat** (títulos leves 300 com a palavra de destaque em 800, letras apertadas) e **Caveat** para acentos de letra de mão ("Versículo do dia", texto do versículo). Botões retangulares de 12px (primário marrom, secundário contornado); chips continuam em pílula. Sem festões nem textura de papel; polaroid, fita e bilhetes continuam. Os tokens estão em `@theme` de `src/estilos/global.css` (os nomes `azul-*`, `marrom`, `mostarda` foram mantidos, só mudaram os valores). O nome e a marca continuam Sontag. Onde o texto abaixo disser Cormorant/Outfit/papel antigo, vale esta atualização.
-
 - **Visual vintage / colagem em tons terrosos** (atualizado): papel creme, caramelo e bege, com textura de papel antigo (`body::after` em `global.css`).
 - Cores (tokens em `src/estilos/global.css`; os nomes `azul-*` ficaram por histórico e hoje são caramelo/bege): fundo `#F4EFE6`, superfície `#FBF9F4`, texto `#2B2724`, marrom-escuro `#4B2E1E`, caramelo (`azul`) `#8B5E3F`, caramelo-escuro `#5C3A24`, bege `#E9D6BF`, bege-claro `#F3E9DB`, mostarda `#F1E6B0`, musgo/oliva para detalhes.
 - Fontes: Cormorant Garamond (títulos), Outfit 600 (acentos de uma palavra, como "Izadora" e "Versículo do dia", na linha da logo sm; o token continua chamado `--font-script`), Helvetica (texto). Base de 15px: letras delicadas, nada gigante.

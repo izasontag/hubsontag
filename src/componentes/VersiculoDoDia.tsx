@@ -49,9 +49,9 @@ export default function VersiculoDoDia() {
           &ldquo;
         </span>
         <div className="relative">
-        <p className="script mb-2 text-azul">Versículo do dia</p>
+        <p className="script mb-2 text-2xl text-azul">Versículo do dia</p>
         <blockquote key={hoje.referencia} className="anim-entrar">
-          <p className="script text-[1.45rem] leading-[1.2] text-texto">{hoje.texto}</p>
+          <p className="font-titulo text-xl font-medium italic leading-snug text-texto">{hoje.texto}</p>
           <footer className="mt-4 text-sm text-texto-suave">
             <cite className="not-italic">{hoje.referencia}</cite>
           </footer>

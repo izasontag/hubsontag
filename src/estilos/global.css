@@ -1,36 +1,35 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Estética "atelier": creme, marrom-café e amarelo manteiga, com cartões bem arredondados */
-  --color-fundo: #f4ede3;
-  --color-superficie: #fffaf2;
-  --color-texto: #2b1a12;
-  --color-texto-suave: #6f5a4b;
-  --color-marrom: #3a2519;
-  --color-marrom-escuro: #2b1a12;
-  --color-musgo: #55703f;
-  --color-linha: #e3d5c1;
-  /* tons de apoio */
-  --color-areia: #ece1d0;
-  --color-musgo-claro: #e9efe1;
-  --color-marrom-claro: #f6e8dc;
-  /* os nomes "azul-*" ficaram por histórico: hoje são caramelo/bege */
-  --color-azul: #94582a;
-  --color-azul-escuro: #3a2519;
-  --color-azul-claro: #efe2c2;
-  --color-azul-pastel: #f7eedf;
-  --color-mostarda: #f3e6a0;
-  --color-oliva: #a9a26f;
+  --color-fundo: #f4efe6;
+  --color-superficie: #fbf9f4;
+  --color-texto: #2b2724;
+  --color-texto-suave: #5e5953;
+  --color-marrom: #6b4f3a;
+  --color-marrom-escuro: #4b2e1e;
+  --color-musgo: #5c6b47;
+  --color-linha: #d9cfbf;
+  /* tons de apoio, derivados da paleta */
+  --color-areia: #ebe3d4;
+  --color-musgo-claro: #e5e9db;
+  --color-marrom-claro: #f1e4d9;
+  /* tons terrosos e papel vintage (os nomes "azul-*" ficaram por histórico: hoje são caramelo/bege) */
+  --color-azul: #8b5e3f;
+  --color-azul-escuro: #5c3a24;
+  --color-azul-claro: #e9d6bf;
+  --color-azul-pastel: #f3e9db;
+  --color-mostarda: #f1e6b0;
+  --color-oliva: #a8a06e;
 
-  --font-titulo: 'Montserrat', system-ui, sans-serif;
-  --font-script: 'Caveat', cursive; /* letra de mão, para os acentos */
-  --font-sans: 'Montserrat', system-ui, sans-serif;
+  --font-titulo: 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Outfit', 'Helvetica Neue', Helvetica, Arial, sans-serif; /* traço firme e redondo, na linha da logo sm */
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, sans-serif;
 
-  --radius-sm: 12px;
-  --radius-md: 22px;
+  --radius-sm: 10px;
+  --radius-md: 18px;
 
-  --shadow-suave: 0 1px 2px rgb(43 26 18 / 0.04), 0 8px 20px -14px rgb(43 26 18 / 0.2);
-  --shadow-elevada: 0 2px 4px rgb(43 26 18 / 0.06), 0 18px 36px -16px rgb(43 26 18 / 0.3);
+  --shadow-suave: 0 1px 2px rgb(75 46 30 / 0.05), 0 12px 28px -16px rgb(75 46 30 / 0.22);
+  --shadow-elevada: 0 2px 4px rgb(75 46 30 / 0.06), 0 22px 44px -18px rgb(75 46 30 / 0.32);
 
   --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -42,11 +41,9 @@ html {
 
 body {
   background-color: var(--color-fundo);
-  background-image: repeating-linear-gradient(90deg, rgb(43 26 18 / 0.03) 0 2px, transparent 2px 18px);
   color: var(--color-texto);
   font-family: var(--font-sans);
-  letter-spacing: -0.015em;
-  line-height: 1.5;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -65,63 +62,58 @@ body {
 
 .titulo-pagina {
   font-family: var(--font-titulo);
-  font-weight: 300;
-  font-size: clamp(1.9rem, 4.4vw, 2.9rem);
-  line-height: 1.04;
-  letter-spacing: -0.055em;
+  font-weight: 500;
+  font-size: clamp(1.9rem, 3.6vw, 2.55rem);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
   color: var(--color-texto);
 }
 
 .titulo-pagina em,
 .titulo-secao em,
 .titulo-sub em {
-  font-family: inherit;
+  font-family: var(--font-script);
   font-style: normal;
-  font-weight: 800;
+  font-weight: 600;
   font-size: 1em;
   line-height: inherit;
-  letter-spacing: inherit;
-  color: inherit;
+  letter-spacing: -0.01em;
+  color: var(--color-azul);
 }
 
 .script {
   font-family: var(--font-script);
-  font-size: 1.3em;
-  letter-spacing: 0;
-  font-weight: 500;
+  font-weight: 600;
   font-style: normal;
   line-height: 1;
 }
 
 .titulo-secao {
   font-family: var(--font-titulo);
-  font-weight: 400;
-  font-size: clamp(1.4rem, 2.8vw, 1.9rem);
-  letter-spacing: -0.045em;
+  font-weight: 600;
+  font-size: clamp(1.45rem, 2.6vw, 1.8rem);
   line-height: 1.1;
   color: var(--color-marrom);
 }
 
 .titulo-sub {
   font-family: var(--font-titulo);
-  font-weight: 500;
-  font-size: 1.25rem;
-  letter-spacing: -0.04em;
+  font-weight: 600;
+  font-size: 1.3rem;
   line-height: 1.15;
   color: var(--color-marrom);
 }
 
 .numeros-grandes {
   font-family: var(--font-sans);
-  font-weight: 800;
-  letter-spacing: -0.05em;
+  font-weight: 300;
+  letter-spacing: -0.03em;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
 .eyebrow {
   font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--color-texto-suave);
 }
@@ -303,7 +295,6 @@ body {
   --festao: var(--color-superficie);
 }
 .festao-baixo::after {
-  display: none;
   content: '';
   position: absolute;
   left: 0;
@@ -321,7 +312,6 @@ body {
   position: relative;
 }
 .festao-direita::after {
-  display: none;
   content: '';
   position: absolute;
   top: 0;
@@ -471,6 +461,21 @@ body {
 }
 
 
+/* textura de papel antigo por cima de tudo (só visual; não atrapalha cliques) */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.4;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+@media print {
+  body::after { display: none; }
+}
+
 /* caixas de marcar na cor do site */
 input[type='checkbox'],
 input[type='radio'] {
@@ -543,37 +548,4 @@ html {
     -webkit-user-select: text;
     user-select: text;
   }
-}
-
-/* ---------- Estética atelier: menu escuro com bolinhas, barra de baixo, cartões ---------- */
-.menu-escuro {
-  background: radial-gradient(rgb(255 255 255 / 0.09) 1.6px, transparent 2.3px) 0 0 / 22px 22px, var(--color-marrom);
-  color: #f4ede3;
-}
-.menu-escuro .eyebrow {
-  color: #bfa58f;
-}
-.menu-escuro .busca {
-  background: rgb(255 255 255 / 0.08);
-  border-color: rgb(255 255 255 / 0.16);
-  color: #e8d8c6;
-}
-.menu-escuro .busca kbd {
-  background: transparent;
-  border-color: rgb(255 255 255 / 0.2);
-  color: #bfa58f;
-}
-.menu-escuro .rodape-caixa {
-  background: rgb(255 255 255 / 0.08);
-  color: #f4ede3;
-}
-.menu-escuro .rodape-versao {
-  color: #bfa58f;
-}
-.menu-escuro .rodape-caixa button {
-  color: #f4ede3;
-  text-decoration-color: rgb(255 255 255 / 0.3);
-}
-.barra-escura {
-  background: var(--color-marrom);
 }
