@@ -42,8 +42,8 @@ function Numero({ n, rotulo }: { n: number; rotulo: string }) {
 }
 
 const item = ({ isActive }: { isActive: boolean }) =>
-  `group relative flex min-h-11 items-center gap-3 rounded-full px-4 text-sm tracking-wide transition duration-200 ${
-    isActive ? 'bg-azul-claro font-medium text-azul-escuro shadow-suave' : 'text-texto-suave hover:bg-azul-pastel hover:text-texto'
+  `group relative flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm font-medium transition duration-200 ${
+    isActive ? 'bg-mostarda/15 text-mostarda' : 'text-[#f4ede3] hover:bg-white/10'
   }`
 
 function Grupo({ titulo, children }: { titulo: string; children: ReactNode }) {
@@ -120,7 +120,7 @@ function Navegacao({ contadores }: { contadores: Contadores }) {
 function Marca() {
   return (
     <NavLink to="/app" end className="block px-6 pb-3 pt-8" aria-label="Sontag, início">
-      <LogoCompleta />
+      <LogoCompleta claro />
       <span className="eyebrow mt-3 block !text-[0.55rem]">Agência de conteúdo</span>
     </NavLink>
   )
@@ -131,7 +131,7 @@ function BotaoBusca() {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event('abrir-paleta'))}
-      className="mx-3 mb-2 flex min-h-11 cursor-pointer items-center gap-3 rounded-full border border-linha bg-fundo px-4 text-sm text-texto-suave transition-colors hover:bg-areia"
+      className="busca mx-3 mb-2 flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border px-4 text-sm transition-colors hover:bg-white/15"
     >
       <IconeBusca />
       <span className="flex-1 text-left">Buscar</span>
@@ -147,13 +147,13 @@ function Rodape() {
   return (
     <div className="mb-3">
     <InstalarApp className="mx-3 mb-2 flex flex-col items-center" />
-    <div className="mx-3 mb-1 flex items-center justify-between gap-3 rounded-full bg-areia px-5 py-2 text-sm">
-      <span className="min-w-0 truncate text-texto-suave">{perfil?.nome}</span>
+    <div className="rodape-caixa mx-3 mb-1 flex items-center justify-between gap-3 rounded-sm px-4 py-2 text-sm">
+      <span className="min-w-0 truncate">{perfil?.nome}</span>
       <button onClick={() => void sair()} className="inline-flex min-h-11 cursor-pointer items-center px-1 underline decoration-linha underline-offset-4 transition-colors hover:text-azul">
         Sair
       </button>
     </div>
-    <p className="text-center text-[0.65rem] text-texto-suave">versão {__VERSAO__}</p>
+    <p className="rodape-versao text-center text-[0.65rem]">versão {__VERSAO__}</p>
     </div>
   )
 }
@@ -204,7 +204,7 @@ export default function LayoutApp() {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
       {/* computador: barra lateral fixa, com borda festonada */}
-      <aside className="nao-imprimir festao-direita sticky top-0 z-30 hidden h-screen flex-col bg-superficie lg:flex">
+      <aside className="nao-imprimir menu-escuro sticky top-0 z-30 hidden h-screen flex-col lg:flex">
         <Marca />
         <BotaoBusca />
         <Navegacao contadores={contadores} />
@@ -212,7 +212,7 @@ export default function LayoutApp() {
       </aside>
 
       {/* celular: barra de cima com botão de menu */}
-      <header className="nao-imprimir festao-baixo sticky top-0 z-40 flex items-center justify-between bg-superficie px-4 lg:hidden">
+      <header className="nao-imprimir sticky top-0 z-40 flex items-center justify-between border-b border-linha bg-fundo px-4 lg:hidden">
         <NavLink to="/app" end className="py-3" aria-label="Sontag, início">
           <LogoCompleta />
         </NavLink>
@@ -229,8 +229,8 @@ export default function LayoutApp() {
       {aberto && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" aria-label="Fechar menu" onClick={() => setAberto(false)} className="modal-fundo absolute inset-0 cursor-default bg-texto/50 backdrop-blur-[2px]" />
-          <div className="anim-gaveta festao-direita relative flex h-full w-72 max-w-[85%] flex-col bg-superficie shadow-elevada">
-            <button type="button" onClick={() => setAberto(false)} aria-label="Fechar menu" className="absolute right-2 top-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-texto-suave hover:bg-azul-pastel hover:text-azul-escuro">
+          <div className="anim-gaveta menu-escuro relative flex h-full w-72 max-w-[85%] flex-col shadow-elevada">
+            <button type="button" onClick={() => setAberto(false)} aria-label="Fechar menu" className="absolute right-2 top-3 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-[#e8d8c6] hover:bg-white/10">
               <IconeFechar />
             </button>
             <Marca />
@@ -250,20 +250,20 @@ export default function LayoutApp() {
       </main>
 
       {/* celular: barra de baixo, como em um aplicativo */}
-      <nav aria-label="Atalhos" className="nao-imprimir barra-baixo fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-linha bg-superficie lg:hidden">
+      <nav aria-label="Atalhos" className="nao-imprimir barra-baixo barra-escura fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 lg:hidden">
         {[
           { para: '/app', t: 'Painel', fim: true, icone: <IconePainel />, n: 0, r: '' },
           { para: '/app/clientes', t: 'Clientes', fim: false, icone: <IconeClientes />, n: contadores.ajustes, r: 'posts com ajuste pedido' },
           { para: '/app/calendario', t: 'Calendário', fim: false, icone: <IconeCalendario />, n: 0, r: '' },
           { para: '/app/tarefas', t: 'Tarefas', fim: false, icone: <IconeTarefas />, n: contadores.tarefas, r: 'tarefas atrasadas' },
         ].map((x) => (
-          <NavLink key={x.para} to={x.para} end={x.fim} className={({ isActive }) => `relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.68rem] tracking-wide ${isActive ? 'font-medium text-azul-escuro' : 'text-texto-suave'}`}>
+          <NavLink key={x.para} to={x.para} end={x.fim} className={({ isActive }) => `relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.68rem] tracking-wide ${isActive ? 'font-bold text-mostarda' : 'text-[#e8d8c6]'}`}>
             {x.icone}
             {x.t}
-            {x.n > 0 && <span className="absolute right-[22%] top-1.5 h-2.5 w-2.5 rounded-full bg-mostarda ring-2 ring-superficie" role="status" aria-label={`${x.n} ${x.r}`} />}
+            {x.n > 0 && <span className="absolute right-[22%] top-1.5 h-2.5 w-2.5 rounded-full bg-mostarda ring-2 ring-marrom" role="status" aria-label={`${x.n} ${x.r}`} />}
           </NavLink>
         ))}
-        <button type="button" onClick={() => setAberto(true)} aria-label="Abrir menu" className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-0.5 text-[0.68rem] tracking-wide text-texto-suave">
+        <button type="button" onClick={() => setAberto(true)} aria-label="Abrir menu" className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-0.5 text-[0.68rem] tracking-wide text-[#e8d8c6]">
           <IconeMenu />
           Mais
         </button>

@@ -9,7 +9,7 @@ export function Carimbo({ iniciais = 'SM', ano, className = '' }: { iniciais?: s
     <svg viewBox="0 0 120 140" className={className} fill="none" stroke="currentColor" aria-hidden>
       <rect x="9" y="9" width="102" height="122" rx="5" strokeWidth="5" strokeDasharray="0 9" strokeLinecap="round" />
       <rect x="20" y="20" width="80" height="100" rx="2" strokeWidth="1.2" />
-      <text x="60" y="72" textAnchor="middle" fontFamily="'Cormorant Garamond', Georgia, serif" fontSize="40" fontWeight="600" fill="currentColor" stroke="none">
+      <text x="60" y="72" textAnchor="middle" fontFamily="Montserrat, Helvetica, sans-serif" fontSize="40" fontWeight="800" fill="currentColor" stroke="none">
         {iniciais}
       </text>
       <path d="M38 84h44" strokeWidth="1" />
